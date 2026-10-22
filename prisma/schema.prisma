@@ -27,6 +27,8 @@ model User {
 
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  rbtAssignments      RbtAssignment[]
+  children            ClientParent[]
 }
 
 model Session {
@@ -50,4 +52,38 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+model Client {
+  id         String    @id @default(cuid())
+  firstName  String
+  lastName   String
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  rbtAssignments RbtAssignment[]
+  parents        ClientParent[]
+}
+
+model RbtAssignment {
+  clientId   String
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  rbtId      String
+  rbt        User     @relation(fields: [rbtId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@id([clientId, rbtId])
+  @@index([rbtId])
+}
+
+model ClientParent {
+  clientId String
+  client   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  parentId String
+  parent   User     @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  linkedAt DateTime @default(now())
+
+  @@id([clientId, parentId])
+  @@index([parentId])
 }
