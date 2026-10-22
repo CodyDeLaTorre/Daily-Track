@@ -1,1 +1,84 @@
-# Daily-Track
+# DailyTrack
+
+A simpler daily log for ABA technicians and parents.
+
+Many ABA centers keep parents informed with an Excel daily log, which is slow for technicians (RBTs) to fill out and hard for parents to read. DailyTrack replaces it with a mobile-friendly web app.
+
+## Features
+
+### RBTs
+
+- "Today" dashboard of assigned clients
+- One-tap logging for toileting, meals, naps, and session notes
+- Supply tracking (wipes, diapers, snacks, backup clothes)
+- End-of-day review and send summary
+
+### Parents
+
+- Daily summary of their child's day
+- History calendar for past days
+- Low-supply alerts
+
+### Admins
+
+- Manage client profiles, user accounts, and roles
+- Assign RBTs to clients
+
+### Accounts
+
+- Login, logout, and password reset
+- Role-based access (RBT, Parent, Admin)
+- Automatic logout after inactivity
+
+Stretch goals: session photos and two-factor authentication.
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org) (React, TypeScript)
+- [Tailwind CSS](https://tailwindcss.com)
+- [Prisma](https://www.prisma.io) ORM
+- SQLite for development (moving to PostgreSQL before deployment)
+
+## Getting Started
+
+You'll need Node.js 22 or newer.
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Create your local environment file
+cp .env.example .env
+
+# 3. Create the database and generate the Prisma client
+npx prisma migrate dev
+npx prisma generate
+
+# 4. Start the dev server
+npm run dev
+```
+
+Then open <http://localhost:3000>.
+
+## Project Structure
+
+```text
+prisma/
+  schema.prisma   Database models
+  migrations/     SQL history of database changes
+src/
+  app/            Pages and routes
+  lib/            Shared code (database client, auth helpers)
+```
+
+## Roadmap
+
+- [x] Weeks 1–3: Project setup and database design
+- [ ] Weeks 1–3: Authentication and role-based views
+- [ ] Weeks 4–6: MVP logging (toileting, meals, notes) and parent view
+- [ ] Weeks 7–9: Nap and supply tracking, testing
+- [ ] Weeks 10–12: Polish, bug fixes, and photo uploads
+
+## A Note on Data
+
+**This app is designed to hold sensitive information about children. Use made-up test data only. Never enter real client information into a development copy!!!!**
