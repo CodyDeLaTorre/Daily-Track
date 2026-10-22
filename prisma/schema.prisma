@@ -29,6 +29,8 @@ model User {
   passwordResetTokens PasswordResetToken[]
   rbtAssignments      RbtAssignment[]
   children            ClientParent[]
+  logEntries          LogEntry[]
+  supplyUpdates       Supply[]
 }
 
 model Session {
@@ -64,6 +66,8 @@ model Client {
 
   rbtAssignments RbtAssignment[]
   parents        ClientParent[]
+  logEntries     LogEntry[]
+  supplies       Supply[]
 }
 
 model RbtAssignment {
@@ -86,4 +90,76 @@ model ClientParent {
 
   @@id([clientId, parentId])
   @@index([parentId])
+}
+
+enum LogType {
+  TOILET
+  MEAL
+  NAP
+  NOTE
+}
+
+enum ToiletResult {
+  VOID
+  BM
+  BOTH
+  DRY
+  ACCIDENT
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACK
+}
+
+enum AmountEaten {
+  NONE
+  SOME
+  HALF
+  MOST
+  ALL
+}
+
+model LogEntry {
+  id         String    @id @default(cuid())
+  type       LogType
+  clientId   String
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User      @relation(fields: [authorId], references: [id])
+  occurredAt DateTime
+  note       String?
+
+  toiletResult   ToiletResult?
+  toiletPrompted Boolean?
+  mealType       MealType?
+  amountEaten    AmountEaten?
+  napEndedAt     DateTime?
+  mood           String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([clientId, occurredAt])
+}
+
+enum SupplyStatus {
+  OK
+  LOW
+  OUT
+}
+
+model Supply {
+  id          String       @id @default(cuid())
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name        String
+  status      SupplyStatus @default(OK)
+  updatedById String?
+  updatedBy   User?        @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([clientId, name])
 }
