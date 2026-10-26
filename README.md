@@ -54,9 +54,26 @@ cp .env.example .env
 npx prisma migrate dev
 npx prisma generate
 
-# 4. Start the dev server
+# 4. Fill the database with fake test data
+npx prisma db seed
+
+# 5. Start the dev server
 npm run dev
 ```
+
+### Test Accounts
+
+The seed creates these accounts, all with the password `password123`:
+
+| Email | Role | Can see |
+| --- | --- | --- |
+| `admin@dailytrack.test` | Admin | Everything |
+| `rbt@dailytrack.test` | RBT | Sam, Mia |
+| `rbt2@dailytrack.test` | RBT | Leo |
+| `parent@dailytrack.test` | Parent | Sam, Mia |
+| `parent2@dailytrack.test` | Parent | Leo |
+
+Running the seed again resets the database to this starting point.
 
 Then open <http://localhost:3000>.
 
