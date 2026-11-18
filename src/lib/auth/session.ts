@@ -4,9 +4,9 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { IDLE_TIMEOUT_MS } from "./config";
 
 const SESSION_COOKIE = "dt_session";
-const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_SESSION_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 function generateToken() {
