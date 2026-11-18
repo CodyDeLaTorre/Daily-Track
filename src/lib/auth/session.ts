@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { db } from "@/lib/db";
 
@@ -34,6 +35,7 @@ export async function createSession(userId: string) {
 }
 
 export const getCurrentSession = cache(async () => {
+  await connection();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
