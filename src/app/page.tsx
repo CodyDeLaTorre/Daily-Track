@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/session";
+import { LogoutButton } from "@/components/logout-button";
 
 export default function Home() {
   return (
@@ -17,8 +18,11 @@ async function SignedInAs() {
   if (!session) redirect("/login");
 
   return (
-    <p>
-      Signed in as {session.user.name} ({session.user.role})
-    </p>
+    <div className="flex items-center gap-4">
+      <p>
+        Signed in as {session.user.name} ({session.user.role})
+      </p>
+      <LogoutButton />
+    </div>
   );
 }

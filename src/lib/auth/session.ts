@@ -18,6 +18,16 @@ function hashToken(token: string) {
 }
 
 export async function createSession(userId: string) {
+  await db.session.deleteMany({
+    where: {
+      userId,
+      OR: [
+        { expiresAt: { lt: new Date() } },
+        { lastActiveAt: { lt: new Date(Date.now() - IDLE_TIMEOUT_MS) } },
+      ],
+    },
+  });
+
   const token = generateToken();
   const expiresAt = new Date(Date.now() + MAX_SESSION_MS);
 
