@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
+import { homePathFor } from "@/lib/auth/guards";
 
 export type LoginState = { error: string; email: string } | undefined;
 
@@ -25,7 +26,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const user = await db.user.findUnique({
     where: { email },
-    select: { id: true, passwordHash: true, isActive: true },
+    select: { id: true, passwordHash: true, isActive: true, role: true },
   });
   const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
 
@@ -34,5 +35,5 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   await createSession(user.id);
-  redirect("/");
+  redirect(homePathFor(user.role));
 }
