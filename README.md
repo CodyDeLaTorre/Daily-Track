@@ -21,8 +21,9 @@ Many ABA centers keep parents informed with an Excel daily log, which is slow fo
 
 ### Admins
 
-- Manage client profiles, user accounts, and roles
-- Assign RBTs to clients
+- Invite users by email and deactivate accounts
+- Add and archive clients
+- Assign RBTs and link parents to each client
 
 ### Accounts
 
@@ -30,7 +31,7 @@ Many ABA centers keep parents informed with an Excel daily log, which is slow fo
 - Role-based access (RBT, Parent, Admin)
 - Automatic logout after inactivity
 
-Stretch goals: session photos and two-factor authentication.
+Stretch goals: session photos, parent–RBT messaging, and two-factor authentication.
 
 ## Tech Stack
 
@@ -98,10 +99,12 @@ src/
 ## Roadmap
 
 - [x] Weeks 1–3: Project setup and database design
-- [ ] Weeks 1–3: Authentication and role-based views
+- [x] Weeks 1–3: Authentication and role-based views
+- [x] Weeks 1–3: Admin tools (users, clients, assignments)
 - [ ] Weeks 4–6: MVP logging (toileting, meals, notes) and parent view
 - [ ] Weeks 7–9: Nap and supply tracking, testing
-- [ ] Weeks 10–12: Polish, bug fixes, and photo uploads
+- [ ] Weeks 10–12: Polish and bug fixes
+- [ ] Stretch: Photo uploads and parent–RBT messaging
 
 ## A Note on Data
 
