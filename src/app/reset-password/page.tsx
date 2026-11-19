@@ -11,9 +11,11 @@ export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-pa
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 px-4">
       <h1 className="text-center text-3xl font-bold">Choose a new password</h1>
-      <Suspense fallback={<p>Loading…</p>}>
-        <ResetPasswordContent searchParams={searchParams} />
-      </Suspense>
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <Suspense fallback={<p>Loading…</p>}>
+          <ResetPasswordContent searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }

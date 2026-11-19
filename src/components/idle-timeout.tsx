@@ -67,7 +67,7 @@ export function IdleTimeout() {
       <button
         type="button"
         onClick={() => setSecondsLeft(null)}
-        className="shrink-0 rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white"
+        className="shrink-0 rounded-lg bg-primary px-3 py-2 font-semibold text-white"
       >
         Stay signed in
       </button>

@@ -13,7 +13,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <p>Your password has been updated.</p>
         <Link
           href="/login"
-          className="rounded-lg bg-teal-700 py-2 font-semibold text-white"
+          className="rounded-lg bg-primary py-2 font-semibold text-white"
         >
           Sign in
         </Link>
@@ -58,7 +58,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-teal-700 py-2 font-semibold text-white disabled:opacity-60"
+        className="rounded-lg bg-primary py-2 font-semibold text-white disabled:opacity-60"
       >
         {pending ? "Saving…" : "Save password"}
       </button>

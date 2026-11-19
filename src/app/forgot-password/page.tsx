@@ -7,7 +7,9 @@ export default function ForgotPasswordPage() {
         <h1 className="text-3xl font-bold">Reset your password</h1>
         <p className="text-gray-600">We&apos;ll send you a link to set a new one.</p>
       </div>
-      <ForgotPasswordForm />
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <ForgotPasswordForm />
+      </div>
     </main>
   );
 }
