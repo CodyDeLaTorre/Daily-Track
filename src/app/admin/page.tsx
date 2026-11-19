@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/guards";
 import { UserBar } from "@/components/user-bar";
@@ -19,7 +20,14 @@ async function AdminHome() {
     <>
       <UserBar name={user.name} />
       <h1 className="mt-6 text-2xl font-bold">Admin</h1>
-      <p className="text-gray-600">Client and user management will show here.</p>
+      <nav className="mt-4 flex flex-col gap-3">
+        <Link href="/admin/users" className="rounded-xl bg-white p-4 font-medium shadow-sm transition-shadow hover:shadow-md">
+          Users
+          <span className="block text-sm font-normal text-gray-600">
+            Add, invite, and manage accounts
+          </span>
+        </Link>
+      </nav>
     </>
   );
 }

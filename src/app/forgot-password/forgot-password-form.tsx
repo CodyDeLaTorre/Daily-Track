@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-primary py-2 font-semibold text-white disabled:opacity-60"
+        className="rounded-lg bg-primary py-2 font-semibold text-white transition-colors enabled:hover:bg-primary-dark disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send reset link"}
       </button>

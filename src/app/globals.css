@@ -2,6 +2,7 @@
 
 @theme {
   --color-primary: #028090; /* buttons, links, headings */
+  --color-primary-dark: #026976; /* hover state for primary buttons */
   --color-secondary: #00a896; /* accents only, not text */
   --color-accent: #02c39a; /* success/done states only, not text */
   --color-surface: #e3e9e9; /* page background */
@@ -17,6 +18,10 @@
   h2,
   h3 {
     font-family: var(--font-heading);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
   }
 }
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { appUrl, sendEmail } from "@/lib/email";
 import { createPasswordResetToken } from "@/lib/auth/password-reset";
 
 export type ForgotPasswordState = { message: string } | undefined;
@@ -22,15 +22,12 @@ export async function requestPasswordReset(
   });
 
   if (user?.isActive) {
-    const appUrl = process.env.APP_URL;
-    if (!appUrl) throw new Error("APP_URL is not set.");
-
     const token = await createPasswordResetToken(user.id);
     await sendEmail({
       to: email,
       subject: "Reset your DailyTrack password",
       text:
-        `Use this link to set a new password:\n\n${appUrl}/reset-password?token=${token}\n\n` +
+        `Use this link to set a new password:\n\n${appUrl(`/reset-password?token=${token}`)}\n\n` +
         "It expires in 30 minutes. If you didn't ask for this, you can ignore this email.",
     });
   }

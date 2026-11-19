@@ -4,9 +4,10 @@ import { db } from "@/lib/db";
 import { hashPassword } from "./password";
 import { generateToken, hashToken } from "./tokens";
 
-const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
+export const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
+export const INVITE_TOKEN_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours
 
-export async function createPasswordResetToken(userId: string) {
+export async function createPasswordResetToken(userId: string, ttlMs = RESET_TOKEN_TTL_MS) {
   await db.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
 
   const token = generateToken();
@@ -14,7 +15,7 @@ export async function createPasswordResetToken(userId: string) {
     data: {
       tokenHash: hashToken(token),
       userId,
-      expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+      expiresAt: new Date(Date.now() + ttlMs),
     },
   });
   return token;

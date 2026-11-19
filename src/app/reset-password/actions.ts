@@ -1,6 +1,7 @@
 "use server";
 
 import { resetPassword } from "@/lib/auth/password-reset";
+import { deleteCurrentSession } from "@/lib/auth/session";
 
 export type ResetPasswordState = { error: string } | { done: true } | undefined;
 
@@ -18,5 +19,8 @@ export async function submitNewPassword(
 
   const ok = await resetPassword(token, password);
   if (!ok) return { error: "This link has expired or was already used. Request a new one." };
+
+  // Whoever was signed in on this browser is logged out, so "Sign in" starts fresh
+  await deleteCurrentSession();
   return { done: true };
 }

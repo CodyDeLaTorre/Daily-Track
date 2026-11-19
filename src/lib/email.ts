@@ -9,3 +9,9 @@ export async function sendEmail({ to, subject, text }: Email) {
   // Development only: print the email instead of sending it
   console.log(`\n--- Email to ${to} ---\nSubject: ${subject}\n\n${text}\n---\n`);
 }
+
+export function appUrl(path: string) {
+  const base = process.env.APP_URL;
+  if (!base) throw new Error("APP_URL is not set.");
+  return `${base}${path}`;
+}
