@@ -84,7 +84,9 @@ function ClientList({ clients, emptyText }: { clients: ClientRow[]; emptyText?: 
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4"
           >
             <div className="min-w-0">
-              <p className="font-medium">{name}</p>
+              <Link href={`/admin/clients/${client.id}`} className="font-medium underline">
+                {name}
+              </Link>
               <p className="text-sm text-gray-600">
                 {plural(rbtAssignments, "RBT")} · {plural(parents, "parent")}
               </p>

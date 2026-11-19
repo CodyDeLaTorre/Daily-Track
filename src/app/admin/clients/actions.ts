@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import type { Role } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { DEFAULT_SUPPLIES } from "@/lib/supplies";
@@ -39,4 +40,52 @@ export async function setClientArchived(clientId: string, archived: boolean) {
     data: { archivedAt: archived ? new Date() : null },
   });
   refresh();
+}
+
+export async function assignRbt(clientId: string, formData: FormData) {
+  await requireRole("ADMIN");
+  const rbtId = await activeUserId(formData, "RBT");
+  if (!rbtId) return;
+
+  await db.rbtAssignment.upsert({
+    where: { clientId_rbtId: { clientId, rbtId } },
+    create: { clientId, rbtId },
+    update: {},
+  });
+  refresh();
+}
+
+export async function unassignRbt(clientId: string, rbtId: string) {
+  await requireRole("ADMIN");
+  await db.rbtAssignment.deleteMany({ where: { clientId, rbtId } });
+  refresh();
+}
+
+export async function linkParent(clientId: string, formData: FormData) {
+  await requireRole("ADMIN");
+  const parentId = await activeUserId(formData, "PARENT");
+  if (!parentId) return;
+
+  await db.clientParent.upsert({
+    where: { clientId_parentId: { clientId, parentId } },
+    create: { clientId, parentId },
+    update: {},
+  });
+  refresh();
+}
+
+export async function unlinkParent(clientId: string, parentId: string) {
+  await requireRole("ADMIN");
+  await db.clientParent.deleteMany({ where: { clientId, parentId } });
+  refresh();
+}
+
+// The dropdown only lists active users of the right role, but the form can be faked, so check again
+async function activeUserId(formData: FormData, role: Role) {
+  const id = String(formData.get("userId") ?? "");
+  const user = await db.user.findFirst({
+    where: { id, role, isActive: true },
+    select: { id: true },
+  });
+  return user?.id ?? null;
 }
