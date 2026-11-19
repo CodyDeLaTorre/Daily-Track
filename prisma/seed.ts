@@ -2,13 +2,13 @@ import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient, type Role } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
+import { DEFAULT_SUPPLIES } from "../src/lib/supplies";
 
 const db = new PrismaClient({
   adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! }),
 });
 
 const DEV_PASSWORD = "password123";
-const SUPPLY_NAMES = ["Wipes", "Diapers", "Snacks", "Shirt", "Pants", "Socks", "Underwear"];
 
 async function clearDatabase() {
   await db.logEntry.deleteMany();
@@ -32,7 +32,7 @@ function createClient(firstName: string, lastName: string, rbtIds: string[], par
       lastName,
       rbtAssignments: { create: rbtIds.map((rbtId) => ({ rbtId })) },
       parents: { create: parentIds.map((parentId) => ({ parentId })) },
-      supplies: { create: SUPPLY_NAMES.map((name) => ({ name })) },
+      supplies: { create: DEFAULT_SUPPLIES.map((name) => ({ name })) },
     },
   });
 }

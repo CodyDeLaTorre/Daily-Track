@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { Role } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -46,6 +47,17 @@ export async function createUser(
   });
 
   redirect("/admin/users");
+}
+
+export async function setUserActive(userId: string, isActive: boolean) {
+  const admin = await requireRole("ADMIN");
+  if (userId === admin.id) return; // can't lock yourself out
+
+  await db.user.updateMany({ where: { id: userId }, data: { isActive } });
+  if (!isActive) {
+    await db.session.deleteMany({ where: { userId } });
+  }
+  refresh();
 }
 
 function isRole(value: string): value is Role {

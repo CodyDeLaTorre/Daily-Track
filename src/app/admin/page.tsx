@@ -27,6 +27,12 @@ async function AdminHome() {
             Add, invite, and manage accounts
           </span>
         </Link>
+        <Link href="/admin/clients" className="rounded-xl bg-white p-4 font-medium shadow-sm transition-shadow hover:shadow-md">
+          Clients
+          <span className="block text-sm font-normal text-gray-600">
+            Add, archive, and assign RBTs and parents
+          </span>
+        </Link>
       </nav>
     </>
   );
