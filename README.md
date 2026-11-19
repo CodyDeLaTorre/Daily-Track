@@ -61,21 +61,28 @@ npx prisma db seed
 npm run dev
 ```
 
+Then open <http://localhost:3000>.
+
 ### Test Accounts
 
-The seed creates these accounts, all with the password `password123`:
+For example, to sign in as an RBT:
 
-| Email | Role | Can see |
-| --- | --- | --- |
-| `admin@dailytrack.test` | Admin | Everything |
-| `rbt@dailytrack.test` | RBT | Sam, Mia |
-| `rbt2@dailytrack.test` | RBT | Leo |
-| `parent@dailytrack.test` | Parent | Sam, Mia |
-| `parent2@dailytrack.test` | Parent | Leo |
+- **Email:** `rbt@dailytrack.test`
+- **Password:** `password123`
 
-Running the seed again resets the database to this starting point.
+The seed creates these accounts:
 
-Then open <http://localhost:3000>.
+| Email | Password | Role | Can see |
+| --- | --- | --- | --- |
+| `admin@dailytrack.test` | `password123` | Admin | Everything |
+| `rbt@dailytrack.test` | `password123` | RBT | Sam, Mia |
+| `rbt2@dailytrack.test` | `password123` | RBT | Leo |
+| `parent@dailytrack.test` | `password123` | Parent | Sam, Mia |
+| `parent2@dailytrack.test` | `password123` | Parent | Leo |
+
+Running the seed again resets the database to this starting point, including any changed passwords.
+
+In development, "Forgot password?" doesn't send an email. The reset link is printed in the terminal running `npm run dev`.
 
 ## Project Structure
 
