@@ -7,21 +7,27 @@ import { describeEntry } from "@/lib/log-labels";
 import { findAssignedClient } from "@/lib/rbt-access";
 import { formatDay, formatTime, todayRange } from "@/lib/time";
 import { ClientAvatar } from "@/components/client-avatar";
+import { SavedToast } from "@/components/saved-toast";
 import { UserBar } from "@/components/user-bar";
+import { deleteEntry } from "./actions";
 
-export default function RbtClientPage({ params }: PageProps<"/rbt/clients/[id]">) {
+export default function RbtClientPage({ params, searchParams }: PageProps<"/rbt/clients/[id]">) {
   return (
     <main className="p-6">
       <Suspense fallback={<p>Loading…</p>}>
-        <RbtClient params={params} />
+        <RbtClient params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function RbtClient({ params }: Pick<PageProps<"/rbt/clients/[id]">, "params">) {
+async function RbtClient({
+  params,
+  searchParams,
+}: Pick<PageProps<"/rbt/clients/[id]">, "params" | "searchParams">) {
   const user = await requireRole("RBT");
   const { id } = await params;
+  const { saved } = await searchParams;
   const client = await findAssignedClient(user.id, id);
   if (!client) notFound();
 
@@ -39,6 +45,8 @@ async function RbtClient({ params }: Pick<PageProps<"/rbt/clients/[id]">, "param
   ]);
 
   const basePath = `/rbt/clients/${client.id}`;
+  // Only trust ?saved= if that entry is really in today's list
+  const savedEntry = entries.find((entry) => entry.id === saved);
 
   return (
     <>
@@ -104,7 +112,10 @@ async function RbtClient({ params }: Pick<PageProps<"/rbt/clients/[id]">, "param
               {entries.map((entry) => {
                 const { title, detail } = describeEntry(entry);
                 return (
-                  <li key={entry.id} className="flex gap-3 py-2.5">
+                  <li
+                    key={entry.id}
+                    className={`flex gap-3 py-2.5 ${entry.id === savedEntry?.id ? "-mx-2 rounded-lg bg-teal-50 px-2" : ""}`}
+                  >
                     <span className="w-18 shrink-0 text-sm text-gray-600">
                       {formatTime(entry.occurredAt)}
                     </span>
@@ -119,6 +130,14 @@ async function RbtClient({ params }: Pick<PageProps<"/rbt/clients/[id]">, "param
           )}
         </section>
       </div>
+
+      {savedEntry && (
+        <SavedToast
+          key={savedEntry.id}
+          message={`${describeEntry(savedEntry).title} saved for ${client.firstName}`}
+          undo={deleteEntry.bind(null, client.id, savedEntry.id)}
+        />
+      )}
     </>
   );
 }

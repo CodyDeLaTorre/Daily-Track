@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { addDays, startOfDay } from "date-fns";
+import { addDays, format, startOfDay } from "date-fns";
 
 // "Today" and every displayed time use the center's clock, not the server's
 export const CENTER_TIME_ZONE = process.env.CENTER_TIME_ZONE ?? "America/Phoenix";
@@ -32,4 +32,25 @@ export function timeAgo(date: Date, now = new Date()) {
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
   return `${hours} hr ${minutes % 60} min ago`;
+}
+
+// For <input type="time">, which wants "HH:mm" with no date or zone
+export function toTimeInput(date: Date) {
+  return format(new TZDate(date, CENTER_TIME_ZONE), "HH:mm"); // "14:05"
+}
+
+// "14:05" from a time input → today at 2:05 PM on the center's clock
+export function fromTimeInput(value: string, now = new Date()): Date | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  if (!match) return null;
+  const today = new TZDate(now, CENTER_TIME_ZONE);
+  const time = new TZDate(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+    Number(match[1]),
+    Number(match[2]),
+    CENTER_TIME_ZONE,
+  );
+  return new Date(time.getTime());
 }
