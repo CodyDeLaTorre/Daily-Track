@@ -37,6 +37,9 @@ export async function isResetTokenValid(token: string) {
 }
 
 export async function resetPassword(token: string, newPassword: string) {
+  // Cheap check first so a bad token can't make the server run bcrypt;
+  // the transaction below still claims the token so it can only be used once
+  if (!(await db.passwordResetToken.count({ where: validTokenWhere(token) }))) return false;
   const passwordHash = await hashPassword(newPassword);
 
   return db.$transaction(async (tx) => {

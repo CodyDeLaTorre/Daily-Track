@@ -20,7 +20,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!email || !password) {
     return { error: "Enter your email and password.", email };
   }
-  if (password.length > 72) {
+  if (Buffer.byteLength(password) > 72) {
     return { error: INVALID_LOGIN, email };
   }
 

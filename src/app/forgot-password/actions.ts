@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { appUrl, sendEmail } from "@/lib/email";
 import { createPasswordResetToken } from "@/lib/auth/password-reset";
@@ -16,12 +17,15 @@ export async function requestPasswordReset(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) return { message: "Enter your email address." };
 
-  const user = await db.user.findUnique({
-    where: { email },
-    select: { id: true, isActive: true },
-  });
+  // Runs after the response is sent, so the reply takes the same time
+  // whether or not the email has an account
+  after(async () => {
+    const user = await db.user.findUnique({
+      where: { email },
+      select: { id: true, isActive: true },
+    });
+    if (!user?.isActive) return;
 
-  if (user?.isActive) {
     const token = await createPasswordResetToken(user.id);
     await sendEmail({
       to: email,
@@ -30,7 +34,7 @@ export async function requestPasswordReset(
         `Use this link to set a new password:\n\n${appUrl(`/reset-password?token=${token}`)}\n\n` +
         "It expires in 30 minutes. If you didn't ask for this, you can ignore this email.",
     });
-  }
+  });
 
   return { message: LINK_SENT };
 }

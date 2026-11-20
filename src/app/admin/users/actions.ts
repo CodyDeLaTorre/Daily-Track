@@ -26,6 +26,7 @@ export async function createUser(
   const values = { name, email, role };
 
   if (!name || !email) return { error: "Enter a name and email.", values };
+  if (!isEmail(email)) return { error: "Enter a valid email address.", values };
   if (!isRole(role)) return { error: "Choose a role.", values };
 
   const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
@@ -62,4 +63,9 @@ export async function setUserActive(userId: string, isActive: boolean) {
 
 function isRole(value: string): value is Role {
   return Object.values(Role).includes(value as Role);
+}
+
+// Loose on purpose: something@something.something, no spaces, within the email length limit
+function isEmail(value: string) {
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }

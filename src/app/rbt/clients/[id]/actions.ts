@@ -26,9 +26,12 @@ export type MealInput = {
 const NOTE_MAX_LENGTH = 500;
 // Allows for a phone clock that runs a little ahead of the server's
 const FUTURE_LEEWAY_MS = 5 * 60_000;
+const UNDO_WINDOW_MS = 10 * 60_000;
+const BAD_INPUT: SaveResult = { error: "Something went wrong. Try again." };
 
 export async function logToilet(clientId: string, input: ToiletInput): Promise<SaveResult> {
   const user = await requireRole("RBT");
+  if (!isObject(input)) return BAD_INPUT;
   if (!(await findAssignedClient(user.id, clientId))) return { error: "You can't log for this child." };
 
   if (!isToiletResult(input.result)) return { error: "Pick a result." };
@@ -52,6 +55,7 @@ export async function logToilet(clientId: string, input: ToiletInput): Promise<S
 
 export async function logMeal(clientId: string, input: MealInput): Promise<SaveResult> {
   const user = await requireRole("RBT");
+  if (!isObject(input)) return BAD_INPUT;
   if (!(await findAssignedClient(user.id, clientId))) return { error: "You can't log for this child." };
 
   if (!isMealType(input.mealType)) return { error: "Pick a meal." };
@@ -74,13 +78,16 @@ export async function logMeal(clientId: string, input: MealInput): Promise<SaveR
   return { entryId: entry.id };
 }
 
-// Soft delete: the row stays for the record, every screen filters out deletedAt
+// Undo for a just-saved entry. Soft delete: the row stays for the record,
+// every screen filters out deletedAt. Only your own entry, only for a few minutes.
 export async function deleteEntry(clientId: string, entryId: string) {
   const user = await requireRole("RBT");
   await db.logEntry.updateMany({
     where: {
       id: entryId,
       clientId,
+      authorId: user.id,
+      createdAt: { gte: new Date(Date.now() - UNDO_WINDOW_MS) },
       deletedAt: null,
       client: { archivedAt: null, rbtAssignments: { some: { rbtId: user.id } } },
     },
@@ -94,6 +101,11 @@ function checkTime(value: string): { date: Date } | { error: string } {
   if (!date) return { error: "Enter a valid time." };
   if (date.getTime() > Date.now() + FUTURE_LEEWAY_MS) return { error: "That time hasn't happened yet." };
   return { date };
+}
+
+// Actions can be called directly with any JSON, not just from our forms
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 function cleanNote(value: string) {
