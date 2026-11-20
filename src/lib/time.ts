@@ -1,5 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { addDays, format, startOfDay } from "date-fns";
+import type { MealType } from "@/generated/prisma/client";
 
 // "Today" and every displayed time use the center's clock, not the server's
 export const CENTER_TIME_ZONE = process.env.CENTER_TIME_ZONE ?? "America/Phoenix";
@@ -53,4 +54,13 @@ export function fromTimeInput(value: string, now = new Date()): Date | null {
     CENTER_TIME_ZONE,
   );
   return new Date(time.getTime());
+}
+
+// Pre-picks the meal on the form from the center's clock; the RBT can change it
+export function suggestedMealType(now = new Date()): MealType {
+  const local = new TZDate(now, CENTER_TIME_ZONE);
+  const minutes = local.getHours() * 60 + local.getMinutes();
+  if (minutes < 10 * 60 + 30) return "BREAKFAST"; // before 10:30 AM
+  if (minutes < 13 * 60 + 30) return "LUNCH"; // before 1:30 PM
+  return "SNACK";
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { ToiletResult } from "@/generated/prisma/client";
+import { AmountEaten, MealType, ToiletResult } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { findAssignedClient } from "@/lib/rbt-access";
@@ -13,6 +13,13 @@ export type ToiletInput = {
   time: string;
   result: string;
   prompted: boolean;
+  note: string;
+};
+
+export type MealInput = {
+  time: string;
+  mealType: string;
+  amount: string;
   note: string;
 };
 
@@ -36,6 +43,30 @@ export async function logToilet(clientId: string, input: ToiletInput): Promise<S
       occurredAt: occurredAt.date,
       toiletResult: input.result,
       toiletPrompted: input.prompted === true,
+      note: cleanNote(input.note),
+    },
+    select: { id: true },
+  });
+  return { entryId: entry.id };
+}
+
+export async function logMeal(clientId: string, input: MealInput): Promise<SaveResult> {
+  const user = await requireRole("RBT");
+  if (!(await findAssignedClient(user.id, clientId))) return { error: "You can't log for this child." };
+
+  if (!isMealType(input.mealType)) return { error: "Pick a meal." };
+  if (!isAmountEaten(input.amount)) return { error: "Pick how much was eaten." };
+  const occurredAt = checkTime(input.time);
+  if ("error" in occurredAt) return occurredAt;
+
+  const entry = await db.logEntry.create({
+    data: {
+      type: "MEAL",
+      clientId,
+      authorId: user.id,
+      occurredAt: occurredAt.date,
+      mealType: input.mealType,
+      amountEaten: input.amount,
       note: cleanNote(input.note),
     },
     select: { id: true },
@@ -72,4 +103,12 @@ function cleanNote(value: string) {
 
 function isToiletResult(value: string): value is ToiletResult {
   return Object.values(ToiletResult).includes(value as ToiletResult);
+}
+
+function isMealType(value: string): value is MealType {
+  return Object.values(MealType).includes(value as MealType);
+}
+
+function isAmountEaten(value: string): value is AmountEaten {
+  return Object.values(AmountEaten).includes(value as AmountEaten);
 }
