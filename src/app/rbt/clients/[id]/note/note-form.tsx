@@ -1,19 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { logNote } from "../actions";
+import { editNote, logNote } from "../actions";
 import { FormActions, NoteField, TimeField, useSaveEntry } from "../log-form-parts";
 
-export function NoteForm({ clientId, defaultTime }: { clientId: string; defaultTime: string }) {
-  const [time, setTime] = useState(defaultTime);
-  const [note, setNote] = useState("");
-  const { save, pending, error } = useSaveEntry(clientId);
+// Without `entry` it logs a new note; with it, it edits that entry
+export function NoteForm({
+  clientId,
+  defaultTime,
+  entry,
+}: {
+  clientId: string;
+  defaultTime: string;
+  entry?: { id: string; note: string };
+}) {
+  const initial = { time: defaultTime, note: entry?.note ?? "" };
+  const [time, setTime] = useState(initial.time);
+  const [note, setNote] = useState(initial.note);
+  const { save, pending, error } = useSaveEntry(clientId, !!entry);
   const hasNote = note.trim() !== "";
+  const changed = time !== initial.time || note !== initial.note;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!hasNote) return;
-    save(() => logNote(clientId, { time, note }));
+    const input = { time, note };
+    save(() => (entry ? editNote(clientId, entry.id, input) : logNote(clientId, input)));
   }
 
   return (
@@ -22,7 +34,15 @@ export function NoteForm({ clientId, defaultTime }: { clientId: string; defaultT
 
       <NoteField value={note} onChange={setNote} required />
 
-      <FormActions clientId={clientId} dirty={hasNote} canSave={hasNote} pending={pending} error={error} />
+      <FormActions
+        clientId={clientId}
+        dirty={entry ? changed : hasNote}
+        canSave={hasNote && (!entry || changed)}
+        pending={pending}
+        error={error}
+        editing={!!entry}
+        saveLabel={entry ? "Save changes" : "Save"}
+      />
     </form>
   );
 }

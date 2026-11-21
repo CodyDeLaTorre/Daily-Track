@@ -150,6 +150,7 @@ model LogEntry {
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  editedAt    DateTime? // set only by an edit; drives the "edited" tag
   deletedAt   DateTime?
   deletedById String?
   deletedBy   User?     @relation("DeletedEntries", fields: [deletedById], references: [id])
@@ -176,7 +177,7 @@ model Supply {
   @@unique([clientId, name])
 }
 
-// Append-only record of admin changes: who did what, to whom, and when
+// Append-only record of admin changes and entry edits/deletes: who did what, to what, and when
 model AuditEvent {
   id        String   @id @default(cuid())
   actorId   String

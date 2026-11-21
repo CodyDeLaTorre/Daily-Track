@@ -28,7 +28,7 @@ async function RbtClient({
 }: Pick<PageProps<"/rbt/clients/[id]">, "params" | "searchParams">) {
   const user = await requireRole("RBT");
   const { id } = await params;
-  const { saved } = await searchParams;
+  const { saved, edited } = await searchParams;
   const client = await findAssignedClient(user.id, id);
   if (!client) notFound();
 
@@ -36,6 +36,7 @@ async function RbtClient({
   const [entries, flaggedSupplies] = await Promise.all([
     db.logEntry.findMany({
       where: { clientId: client.id, deletedAt: null, occurredAt: { gte: start, lt: end } },
+      include: { author: { select: { name: true } } },
       orderBy: { occurredAt: "desc" },
     }),
     db.supply.findMany({
@@ -120,18 +121,44 @@ async function RbtClient({
             <ul className="mt-2 divide-y">
               {entries.map((entry) => {
                 const { title, detail } = describeEntry(entry);
-                return (
-                  <li
-                    key={entry.id}
-                    className={`flex gap-3 py-2.5 ${entry.id === savedEntry?.id ? "-mx-2 rounded-lg bg-teal-50 px-2" : ""}`}
-                  >
+                // Only your own entries can be edited (all of these are from today)
+                const mine = entry.authorId === user.id;
+                const row = (
+                  <>
                     <span className="w-18 shrink-0 text-sm text-gray-600">
                       {formatTime(entry.occurredAt)}
                     </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="font-medium">{title}</span>
+                    <span className="flex min-w-0 grow flex-col">
+                      <span className="font-medium">
+                        {title}
+                        {entry.editedAt && (
+                          <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">
+                            edited
+                          </span>
+                        )}
+                      </span>
                       {detail && <span className="text-sm text-gray-600">{detail}</span>}
+                      {!mine && <span className="text-sm text-gray-600">by {firstName(entry.author.name)}</span>}
                     </span>
+                  </>
+                );
+                return (
+                  <li
+                    key={entry.id}
+                    className={entry.id === savedEntry?.id ? "-mx-2 rounded-lg bg-teal-50 px-2" : ""}
+                  >
+                    {mine ? (
+                      <Link
+                        href={`${basePath}/entries/${entry.id}`}
+                        aria-label={`Edit ${title} at ${formatTime(entry.occurredAt)}`}
+                        className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-gray-50"
+                      >
+                        {row}
+                        <Chevron />
+                      </Link>
+                    ) : (
+                      <div className="flex gap-3 py-2.5">{row}</div>
+                    )}
                   </li>
                 );
               })}
@@ -143,10 +170,10 @@ async function RbtClient({
       {savedEntry && (
         <SavedToast
           key={savedEntry.id}
-          message={savedMessage(savedEntry, client.firstName)}
-          // Ending a nap can't be undone by deleting; Step 25's edit screen fixes mistakes there
+          message={edited ? "Changes saved" : savedMessage(savedEntry, client.firstName)}
+          // Edits and ended naps can't be undone by deleting; tap the entry to fix them
           undo={
-            savedEntry.type === "NAP" && savedEntry.napEndedAt
+            edited || (savedEntry.type === "NAP" && savedEntry.napEndedAt)
               ? undefined
               : deleteEntry.bind(null, client.id, savedEntry.id)
           }
@@ -159,6 +186,10 @@ async function RbtClient({
 function savedMessage(entry: LogEntry, firstName: string) {
   if (entry.type === "NAP") return `Nap ${entry.napEndedAt ? "ended" : "started"} for ${firstName}`;
   return `${describeEntry(entry).title} saved for ${firstName}`;
+}
+
+function firstName(name: string) {
+  return name.split(" ")[0];
 }
 
 function QuickLog({

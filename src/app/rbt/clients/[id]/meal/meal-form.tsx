@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { AmountEaten, MealType } from "@/generated/prisma/client";
 import { AMOUNT_LABELS, MEAL_TYPE_LABELS } from "@/lib/log-labels";
 import { ChoiceChips } from "@/components/choice-chips";
-import { logMeal } from "../actions";
+import { editMeal, logMeal } from "../actions";
 import { FormActions, NoteField, TimeField, useSaveEntry } from "../log-form-parts";
 
 const MEAL_OPTIONS = Object.entries(MEAL_TYPE_LABELS).map(([value, label]) => ({
@@ -17,26 +17,34 @@ const AMOUNT_OPTIONS = Object.entries(AMOUNT_LABELS).map(([value, label]) => ({
   label,
 }));
 
+// Without `entry` it logs a new meal; with it, it edits that entry
 export function MealForm({
   clientId,
   defaultTime,
   defaultMealType,
+  entry,
 }: {
   clientId: string;
   defaultTime: string;
   defaultMealType: MealType;
+  entry?: { id: string; amount: AmountEaten; note: string };
 }) {
-  const [time, setTime] = useState(defaultTime);
-  const [mealType, setMealType] = useState<MealType>(defaultMealType);
+  const initial = { time: defaultTime, mealType: defaultMealType, amount: entry?.amount ?? null, note: entry?.note ?? "" };
+  const [time, setTime] = useState(initial.time);
+  const [mealType, setMealType] = useState<MealType>(initial.mealType);
   // No default: a wrong amount is the mistake that matters, so they must pick one
-  const [amount, setAmount] = useState<AmountEaten | null>(null);
-  const [note, setNote] = useState("");
-  const { save, pending, error } = useSaveEntry(clientId);
+  const [amount, setAmount] = useState<AmountEaten | null>(initial.amount);
+  const [note, setNote] = useState(initial.note);
+  const { save, pending, error } = useSaveEntry(clientId, !!entry);
+
+  const changed =
+    time !== initial.time || mealType !== initial.mealType || amount !== initial.amount || note !== initial.note;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!amount) return;
-    save(() => logMeal(clientId, { time, mealType, amount, note }));
+    const input = { time, mealType, amount, note };
+    save(() => (entry ? editMeal(clientId, entry.id, input) : logMeal(clientId, input)));
   }
 
   return (
@@ -51,10 +59,12 @@ export function MealForm({
 
       <FormActions
         clientId={clientId}
-        dirty={amount !== null || note.trim() !== ""}
-        canSave={amount !== null}
+        dirty={entry ? changed : amount !== null || note.trim() !== ""}
+        canSave={amount !== null && (!entry || changed)}
         pending={pending}
         error={error}
+        editing={!!entry}
+        saveLabel={entry ? "Save changes" : "Save"}
       />
     </form>
   );
