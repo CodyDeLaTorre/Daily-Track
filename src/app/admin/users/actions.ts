@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { appUrl, sendEmail } from "@/lib/email";
 import { requireRole } from "@/lib/auth/guards";
 import { hashPassword } from "@/lib/auth/password";
-import { createPasswordResetToken, INVITE_TOKEN_TTL_MS } from "@/lib/auth/password-reset";
+import { createPasswordResetToken } from "@/lib/auth/password-reset";
+import { recordAudit } from "@/lib/audit";
 import { generateToken } from "@/lib/auth/tokens";
 
 export type CreateUserState =
@@ -18,7 +19,7 @@ export async function createUser(
   _prev: CreateUserState,
   formData: FormData,
 ): Promise<CreateUserState> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -37,7 +38,9 @@ export async function createUser(
     data: { name, email, role, passwordHash: await hashPassword(generateToken()) },
   });
 
-  const token = await createPasswordResetToken(user.id, INVITE_TOKEN_TTL_MS);
+  await recordAudit(admin.id, "user.create", user.id, role);
+
+  const token = await createPasswordResetToken(user.id, "INVITE");
   await sendEmail({
     to: email,
     subject: "You're invited to DailyTrack",
@@ -54,10 +57,12 @@ export async function setUserActive(userId: string, isActive: boolean) {
   const admin = await requireRole("ADMIN");
   if (userId === admin.id) return; // can't lock yourself out
 
-  await db.user.updateMany({ where: { id: userId }, data: { isActive } });
+  const { count } = await db.user.updateMany({ where: { id: userId }, data: { isActive } });
+  if (count === 0) return;
   if (!isActive) {
     await db.session.deleteMany({ where: { userId } });
   }
+  await recordAudit(admin.id, isActive ? "user.activate" : "user.deactivate", userId);
   refresh();
 }
 

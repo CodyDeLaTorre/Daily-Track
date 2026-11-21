@@ -91,7 +91,7 @@ export async function deleteEntry(clientId: string, entryId: string) {
       deletedAt: null,
       client: { archivedAt: null, rbtAssignments: { some: { rbtId: user.id } } },
     },
-    data: { deletedAt: new Date() },
+    data: { deletedAt: new Date(), deletedById: user.id },
   });
   refresh();
 }

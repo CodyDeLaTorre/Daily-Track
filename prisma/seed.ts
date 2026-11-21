@@ -11,6 +11,7 @@ const db = new PrismaClient({
 const DEV_PASSWORD = "password123";
 
 async function clearDatabase() {
+  await db.auditEvent.deleteMany();
   await db.logEntry.deleteMany();
   await db.supply.deleteMany();
   await db.rbtAssignment.deleteMany();

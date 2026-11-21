@@ -30,7 +30,9 @@ model User {
   rbtAssignments      RbtAssignment[]
   children            ClientParent[]
   logEntries          LogEntry[]
+  deletedEntries      LogEntry[]           @relation("DeletedEntries")
   supplyUpdates       Supply[]
+  auditEvents         AuditEvent[]
 }
 
 model Session {
@@ -44,14 +46,21 @@ model Session {
   @@index([userId])
 }
 
+// Invites and resets share a table; the purpose keeps one from cancelling the other
+enum TokenPurpose {
+  RESET
+  INVITE
+}
+
 model PasswordResetToken {
-  id        String    @id @default(cuid())
-  tokenHash String    @unique
+  id        String       @id @default(cuid())
+  tokenHash String       @unique
+  purpose   TokenPurpose @default(RESET)
   userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime  @default(now())
+  createdAt DateTime     @default(now())
 
   @@index([userId])
 }
@@ -122,12 +131,13 @@ enum AmountEaten {
 }
 
 model LogEntry {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   type       LogType
   clientId   String
-  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  // Restrict: a child's history can't be wiped by deleting the client; archive instead
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
   authorId   String
-  author     User      @relation(fields: [authorId], references: [id])
+  author     User     @relation(fields: [authorId], references: [id])
   occurredAt DateTime
   note       String?
 
@@ -138,9 +148,11 @@ model LogEntry {
   napEndedAt     DateTime?
   mood           String?
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  deletedById String?
+  deletedBy   User?     @relation("DeletedEntries", fields: [deletedById], references: [id])
 
   @@index([clientId, occurredAt])
 }
@@ -154,7 +166,7 @@ enum SupplyStatus {
 model Supply {
   id          String       @id @default(cuid())
   clientId    String
-  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Restrict)
   name        String
   status      SupplyStatus @default(OK)
   updatedById String?
@@ -162,4 +174,17 @@ model Supply {
   updatedAt   DateTime     @updatedAt
 
   @@unique([clientId, name])
+}
+
+// Append-only record of admin changes: who did what, to whom, and when
+model AuditEvent {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String // "user.deactivate", "client.archive", "rbt.assign", ...
+  targetId  String // the user or client that changed
+  detail    String? // e.g. the RBT's id for an assignment
+  createdAt DateTime @default(now())
+
+  @@index([targetId, createdAt])
 }

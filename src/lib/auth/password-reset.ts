@@ -1,21 +1,26 @@
 import "server-only";
 import { connection } from "next/server";
+import type { TokenPurpose } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { hashPassword } from "./password";
 import { generateToken, hashToken } from "./tokens";
 
-export const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
-export const INVITE_TOKEN_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours
+const TOKEN_TTL_MS: Record<TokenPurpose, number> = {
+  RESET: 30 * 60 * 1000, // 30 minutes
+  INVITE: 72 * 60 * 60 * 1000, // 72 hours
+};
 
-export async function createPasswordResetToken(userId: string, ttlMs = RESET_TOKEN_TTL_MS) {
-  await db.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
+export async function createPasswordResetToken(userId: string, purpose: TokenPurpose = "RESET") {
+  // Only replaces earlier links of the same kind, so a reset request can't cancel an invite
+  await db.passwordResetToken.deleteMany({ where: { userId, purpose, usedAt: null } });
 
   const token = generateToken();
   await db.passwordResetToken.create({
     data: {
       tokenHash: hashToken(token),
       userId,
-      expiresAt: new Date(Date.now() + ttlMs),
+      purpose,
+      expiresAt: new Date(Date.now() + TOKEN_TTL_MS[purpose]),
     },
   });
   return token;

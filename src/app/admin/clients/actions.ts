@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import { recordAudit } from "@/lib/audit";
 import { DEFAULT_SUPPLIES } from "@/lib/supplies";
 
 export type CreateClientState =
@@ -15,7 +16,7 @@ export async function createClient(
   _prev: CreateClientState,
   formData: FormData,
 ): Promise<CreateClientState> {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
 
   const firstName = String(formData.get("firstName") ?? "").trim();
   const lastName = String(formData.get("lastName") ?? "").trim();
@@ -23,27 +24,30 @@ export async function createClient(
     return { error: "Enter a first and last name.", values: { firstName, lastName } };
   }
 
-  await db.client.create({
+  const client = await db.client.create({
     data: {
       firstName,
       lastName,
       supplies: { create: DEFAULT_SUPPLIES.map((name) => ({ name })) },
     },
+    select: { id: true },
   });
+  await recordAudit(admin.id, "client.create", client.id);
   redirect("/admin/clients");
 }
 
 export async function setClientArchived(clientId: string, archived: boolean) {
-  await requireRole("ADMIN");
-  await db.client.updateMany({
+  const admin = await requireRole("ADMIN");
+  const { count } = await db.client.updateMany({
     where: { id: clientId },
     data: { archivedAt: archived ? new Date() : null },
   });
+  if (count > 0) await recordAudit(admin.id, archived ? "client.archive" : "client.unarchive", clientId);
   refresh();
 }
 
 export async function assignRbt(clientId: string, formData: FormData) {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const rbtId = await activeUserId(formData, "RBT");
   if (!rbtId) return;
 
@@ -52,17 +56,19 @@ export async function assignRbt(clientId: string, formData: FormData) {
     create: { clientId, rbtId },
     update: {},
   });
+  await recordAudit(admin.id, "rbt.assign", clientId, rbtId);
   refresh();
 }
 
 export async function unassignRbt(clientId: string, rbtId: string) {
-  await requireRole("ADMIN");
-  await db.rbtAssignment.deleteMany({ where: { clientId, rbtId } });
+  const admin = await requireRole("ADMIN");
+  const { count } = await db.rbtAssignment.deleteMany({ where: { clientId, rbtId } });
+  if (count > 0) await recordAudit(admin.id, "rbt.unassign", clientId, rbtId);
   refresh();
 }
 
 export async function linkParent(clientId: string, formData: FormData) {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const parentId = await activeUserId(formData, "PARENT");
   if (!parentId) return;
 
@@ -71,12 +77,14 @@ export async function linkParent(clientId: string, formData: FormData) {
     create: { clientId, parentId },
     update: {},
   });
+  await recordAudit(admin.id, "parent.link", clientId, parentId);
   refresh();
 }
 
 export async function unlinkParent(clientId: string, parentId: string) {
-  await requireRole("ADMIN");
-  await db.clientParent.deleteMany({ where: { clientId, parentId } });
+  const admin = await requireRole("ADMIN");
+  const { count } = await db.clientParent.deleteMany({ where: { clientId, parentId } });
+  if (count > 0) await recordAudit(admin.id, "parent.unlink", clientId, parentId);
   refresh();
 }
 
