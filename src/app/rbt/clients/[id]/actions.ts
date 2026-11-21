@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { AmountEaten, MealType, ToiletResult } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { findAssignedClient } from "@/lib/rbt-access";
+import { findAssignedClient, findOpenNap } from "@/lib/rbt-access";
 import { fromTimeInput } from "@/lib/time";
 
 export type SaveResult = { entryId: string } | { error: string };
@@ -21,6 +21,16 @@ export type MealInput = {
   mealType: string;
   amount: string;
   note: string;
+};
+
+export type NoteInput = {
+  time: string;
+  note: string;
+};
+
+export type EndNapInput = {
+  entryId: string;
+  time: string;
 };
 
 const NOTE_MAX_LENGTH = 500;
@@ -73,6 +83,66 @@ export async function logMeal(clientId: string, input: MealInput): Promise<SaveR
       amountEaten: input.amount,
       note: cleanNote(input.note),
     },
+    select: { id: true },
+  });
+  return { entryId: entry.id };
+}
+
+export async function startNap(clientId: string, input: NoteInput): Promise<SaveResult> {
+  const user = await requireRole("RBT");
+  if (!isObject(input)) return BAD_INPUT;
+  const client = await findAssignedClient(user.id, clientId);
+  if (!client) return { error: "You can't log for this child." };
+
+  const occurredAt = checkTime(input.time);
+  if ("error" in occurredAt) return occurredAt;
+  if (await findOpenNap(clientId)) return { error: `${client.firstName} is already napping.` };
+
+  const entry = await db.logEntry.create({
+    data: {
+      type: "NAP",
+      clientId,
+      authorId: user.id,
+      occurredAt: occurredAt.date,
+      note: cleanNote(input.note),
+    },
+    select: { id: true },
+  });
+  return { entryId: entry.id };
+}
+
+// Any RBT assigned to the child can end the nap, e.g. after a shift change
+export async function endNap(clientId: string, input: EndNapInput): Promise<SaveResult> {
+  const user = await requireRole("RBT");
+  if (!isObject(input)) return BAD_INPUT;
+  if (!(await findAssignedClient(user.id, clientId))) return { error: "You can't log for this child." };
+
+  const endedAt = checkTime(input.time);
+  if ("error" in endedAt) return endedAt;
+
+  const openNap = { id: String(input.entryId), clientId, type: "NAP", napEndedAt: null, deletedAt: null } as const;
+  const nap = await db.logEntry.findFirst({ where: openNap, select: { occurredAt: true } });
+  if (!nap) return { error: "This nap was already ended." };
+  if (endedAt.date < nap.occurredAt) return { error: "The nap can't end before it started." };
+
+  // "Still open" is part of the update, so two RBTs tapping End at once can't both end it
+  const { count } = await db.logEntry.updateMany({ where: openNap, data: { napEndedAt: endedAt.date } });
+  if (count === 0) return { error: "This nap was already ended." };
+  return { entryId: openNap.id };
+}
+
+export async function logNote(clientId: string, input: NoteInput): Promise<SaveResult> {
+  const user = await requireRole("RBT");
+  if (!isObject(input)) return BAD_INPUT;
+  if (!(await findAssignedClient(user.id, clientId))) return { error: "You can't log for this child." };
+
+  const note = cleanNote(input.note);
+  if (!note) return { error: "Write a note." };
+  const occurredAt = checkTime(input.time);
+  if ("error" in occurredAt) return occurredAt;
+
+  const entry = await db.logEntry.create({
+    data: { type: "NOTE", clientId, authorId: user.id, occurredAt: occurredAt.date, note },
     select: { id: true },
   });
   return { entryId: entry.id };

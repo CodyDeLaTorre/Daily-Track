@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import type { LogEntry } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { describeEntry } from "@/lib/log-labels";
@@ -47,6 +48,9 @@ async function RbtClient({
   const basePath = `/rbt/clients/${client.id}`;
   // Only trust ?saved= if that entry is really in today's list
   const savedEntry = entries.find((entry) => entry.id === saved);
+  const openNap = entries.find((entry) => entry.type === "NAP" && !entry.napEndedAt);
+  const now = new Date();
+  const napMinutes = openNap ? Math.max(0, Math.round((now.getTime() - openNap.occurredAt.getTime()) / 60_000)) : 0;
 
   return (
     <>
@@ -63,7 +67,7 @@ async function RbtClient({
               {client.firstName} {client.lastName}
             </h1>
             <p className="text-gray-600">
-              {formatDay(new Date())} · {entries.length}{" "}
+              {formatDay(now)} · {entries.length}{" "}
               {entries.length === 1 ? "entry" : "entries"}
             </p>
           </div>
@@ -72,7 +76,12 @@ async function RbtClient({
         <nav aria-label="Log an entry" className="grid grid-cols-2 gap-3">
           <QuickLog href={`${basePath}/toilet`} label="Toilet" icon="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
           <QuickLog href={`${basePath}/meal`} label="Meal" icon="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-1.7 0-3 2-3 5s1.3 4 3 4" />
-          <QuickLog href={`${basePath}/nap`} label="Nap" icon="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+          <QuickLog
+            href={`${basePath}/nap`}
+            label={openNap ? "End nap" : "Nap"}
+            sublabel={openNap ? `${napMinutes} min` : undefined}
+            icon="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"
+          />
           <QuickLog href={`${basePath}/note`} label="Note" icon="M4 20h4L19 9l-4-4L4 16v4z" />
         </nav>
 
@@ -134,15 +143,35 @@ async function RbtClient({
       {savedEntry && (
         <SavedToast
           key={savedEntry.id}
-          message={`${describeEntry(savedEntry).title} saved for ${client.firstName}`}
-          undo={deleteEntry.bind(null, client.id, savedEntry.id)}
+          message={savedMessage(savedEntry, client.firstName)}
+          // Ending a nap can't be undone by deleting; Step 25's edit screen fixes mistakes there
+          undo={
+            savedEntry.type === "NAP" && savedEntry.napEndedAt
+              ? undefined
+              : deleteEntry.bind(null, client.id, savedEntry.id)
+          }
         />
       )}
     </>
   );
 }
 
-function QuickLog({ href, label, icon }: { href: string; label: string; icon: string }) {
+function savedMessage(entry: LogEntry, firstName: string) {
+  if (entry.type === "NAP") return `Nap ${entry.napEndedAt ? "ended" : "started"} for ${firstName}`;
+  return `${describeEntry(entry).title} saved for ${firstName}`;
+}
+
+function QuickLog({
+  href,
+  label,
+  sublabel,
+  icon,
+}: {
+  href: string;
+  label: string;
+  sublabel?: string;
+  icon: string;
+}) {
   return (
     <Link
       href={href}
@@ -152,6 +181,7 @@ function QuickLog({ href, label, icon }: { href: string; label: string; icon: st
         <path d={icon} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {label}
+      {sublabel && <span className="font-sans text-sm font-normal">{sublabel}</span>}
     </Link>
   );
 }

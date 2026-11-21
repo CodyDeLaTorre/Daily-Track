@@ -43,13 +43,22 @@ export function TimeField({ value, onChange }: { value: string; onChange: (value
   );
 }
 
-export function NoteField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function NoteField({
+  value,
+  onChange,
+  required = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}) {
   return (
     <label className="flex flex-col gap-1 font-medium">
-      Note (optional)
+      {required ? "Note" : "Note (optional)"}
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        required={required}
         maxLength={500}
         rows={3}
         placeholder="Don't name other children."
@@ -65,12 +74,14 @@ export function FormActions({
   canSave,
   pending,
   error,
+  saveLabel = "Save",
 }: {
   clientId: string;
   dirty: boolean;
   canSave: boolean;
   pending: boolean;
   error: string | null;
+  saveLabel?: string;
 }) {
   return (
     <>
@@ -95,7 +106,7 @@ export function FormActions({
           disabled={!canSave || pending}
           className="flex-1 rounded-lg bg-primary py-2 font-semibold text-white transition-colors enabled:hover:bg-primary-dark disabled:opacity-60"
         >
-          {pending ? "Saving…" : "Save"}
+          {pending ? "Saving…" : saveLabel}
         </button>
       </div>
     </>
