@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import type { SupplyStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import { AddSupplyForm } from "@/components/add-supply-form";
+import { ConfirmButton } from "@/components/confirm-button";
+import { SupplyBadge } from "@/components/supply-badge";
 import { UserBar } from "@/components/user-bar";
-import { assignRbt, linkParent, unassignRbt, unlinkParent } from "../actions";
+import {
+  addClientSupply,
+  assignRbt,
+  linkParent,
+  removeClientSupply,
+  unassignRbt,
+  unlinkParent,
+} from "../actions";
 
 export default function AdminClientPage({ params }: PageProps<"/admin/clients/[id]">) {
   return (
@@ -27,6 +38,7 @@ async function AdminClient({ params }: Pick<PageProps<"/admin/clients/[id]">, "p
     include: {
       rbtAssignments: { include: { rbt: userSelect }, orderBy: { rbt: { name: "asc" } } },
       parents: { include: { parent: userSelect }, orderBy: { parent: { name: "asc" } } },
+      supplies: { select: { id: true, name: true, status: true }, orderBy: { name: "asc" } },
     },
   });
   if (!client) notFound();
@@ -76,7 +88,50 @@ async function AdminClient({ params }: Pick<PageProps<"/admin/clients/[id]">, "p
         removeAction={(userId) => unlinkParent.bind(null, client.id, userId)}
         addLabel="Link"
       />
+
+      <Supplies clientId={client.id} supplies={client.supplies} />
     </>
+  );
+}
+
+function Supplies({
+  clientId,
+  supplies,
+}: {
+  clientId: string;
+  supplies: { id: string; name: string; status: SupplyStatus }[];
+}) {
+  return (
+    <section className="mt-6 flex max-w-md flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
+      <h2 className="text-lg font-semibold">Supplies</h2>
+
+      {supplies.length === 0 ? (
+        <p className="text-gray-600">No items yet.</p>
+      ) : (
+        <ul className="divide-y">
+          {supplies.map((supply) => (
+            <li key={supply.id} className="flex items-center justify-between gap-4 py-2">
+              <span className="flex items-center gap-2">
+                {supply.name}
+                <span className="text-sm font-medium">
+                  <SupplyBadge status={supply.status} />
+                </span>
+              </span>
+              <form action={removeClientSupply.bind(null, clientId, supply.id)}>
+                <ConfirmButton
+                  message={`Remove ${supply.name} from the list?`}
+                  className="rounded-lg border px-2 py-0.5 text-sm transition-colors hover:border-red-700 hover:bg-red-700 hover:text-white"
+                >
+                  Remove
+                </ConfirmButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <AddSupplyForm add={addClientSupply.bind(null, clientId)} />
+    </section>
   );
 }
 

@@ -9,6 +9,7 @@ import { findAssignedClient } from "@/lib/rbt-access";
 import { formatDay, formatTime, todayRange } from "@/lib/time";
 import { ClientAvatar } from "@/components/client-avatar";
 import { SavedToast } from "@/components/saved-toast";
+import { SupplyBadge } from "@/components/supply-badge";
 import { UserBar } from "@/components/user-bar";
 import { deleteEntry } from "./actions";
 
@@ -96,17 +97,9 @@ async function RbtClient({
               <span className="text-sm text-gray-600">All supplies OK</span>
             ) : (
               <span className="flex flex-wrap gap-1.5 text-sm font-medium">
-                {flaggedSupplies.map((supply) =>
-                  supply.status === "LOW" ? (
-                    <span key={supply.name} className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">
-                      {supply.name} low
-                    </span>
-                  ) : (
-                    <span key={supply.name} className="rounded-full bg-red-100 px-2.5 py-0.5 text-red-800">
-                      {supply.name} out
-                    </span>
-                  ),
-                )}
+                {flaggedSupplies.map((supply) => (
+                  <SupplyBadge key={supply.name} {...supply} />
+                ))}
               </span>
             )}
           </span>

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDay, formatTime, timeAgo, todayRange } from "@/lib/time";
 import { ClientAvatar } from "@/components/client-avatar";
+import { SupplyBadge } from "@/components/supply-badge";
 import { UserBar } from "@/components/user-bar";
 
 export default function RbtHomePage() {
@@ -86,23 +87,9 @@ async function RbtHome() {
                             Napping since {formatTime(napping.occurredAt)}
                           </span>
                         )}
-                        {client.supplies.map((supply) =>
-                          supply.status === "LOW" ? (
-                            <span
-                              key={supply.name}
-                              className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800"
-                            >
-                              {supply.name} low
-                            </span>
-                          ) : (
-                            <span
-                              key={supply.name}
-                              className="rounded-full bg-red-100 px-2.5 py-0.5 text-red-800"
-                            >
-                              {supply.name} out
-                            </span>
-                          ),
-                        )}
+                        {client.supplies.map((supply) => (
+                          <SupplyBadge key={supply.name} {...supply} />
+                        ))}
                       </span>
                     )}
                   </span>

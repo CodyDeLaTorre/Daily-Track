@@ -6,7 +6,8 @@ import type { Role } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { recordAudit } from "@/lib/audit";
-import { DEFAULT_SUPPLIES } from "@/lib/supplies";
+import { DEFAULT_SUPPLIES, type SupplyResult } from "@/lib/supplies";
+import { addSupplyItem, removeSupplyItem } from "@/lib/supply-items";
 
 export type CreateClientState =
   | { error: string; values: { firstName: string; lastName: string } }
@@ -85,6 +86,23 @@ export async function unlinkParent(clientId: string, parentId: string) {
   const admin = await requireRole("ADMIN");
   const { count } = await db.clientParent.deleteMany({ where: { clientId, parentId } });
   if (count > 0) await recordAudit(admin.id, "parent.unlink", clientId, parentId);
+  refresh();
+}
+
+// Admins manage which items are on the list; only RBTs set their status
+export async function addClientSupply(clientId: string, name: unknown): Promise<SupplyResult> {
+  const admin = await requireRole("ADMIN");
+  const client = await db.client.findUnique({ where: { id: clientId }, select: { id: true } });
+  if (!client) return { error: "This client no longer exists." };
+
+  const result = await addSupplyItem(admin.id, clientId, name);
+  if ("ok" in result) refresh();
+  return result;
+}
+
+export async function removeClientSupply(clientId: string, supplyId: string) {
+  const admin = await requireRole("ADMIN");
+  await removeSupplyItem(admin.id, clientId, supplyId);
   refresh();
 }
 

@@ -13,7 +13,9 @@ export type AuditAction =
   | "parent.link"
   | "parent.unlink"
   | "entry.edit"
-  | "entry.delete";
+  | "entry.delete"
+  | "supply.add"
+  | "supply.remove";
 
 // Answers "who changed this, and when" for admin actions and entry edits/deletes;
 // rows are never edited or deleted
