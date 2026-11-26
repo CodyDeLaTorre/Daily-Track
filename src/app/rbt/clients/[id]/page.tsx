@@ -7,7 +7,9 @@ import { requireRole } from "@/lib/auth/guards";
 import { describeEntry } from "@/lib/log-labels";
 import { findAssignedClient } from "@/lib/rbt-access";
 import { formatDay, formatTime, todayRange } from "@/lib/time";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ClientAvatar } from "@/components/client-avatar";
+import { EntryRow } from "@/components/day-view";
 import { SavedToast } from "@/components/saved-toast";
 import { SupplyBadge } from "@/components/supply-badge";
 import { UserBar } from "@/components/user-bar";
@@ -113,28 +115,9 @@ async function RbtClient({
           ) : (
             <ul className="mt-2 divide-y">
               {entries.map((entry) => {
-                const { title, detail } = describeEntry(entry);
                 // Only your own entries can be edited (all of these are from today)
                 const mine = entry.authorId === user.id;
-                const row = (
-                  <>
-                    <span className="w-18 shrink-0 text-sm text-gray-600">
-                      {formatTime(entry.occurredAt)}
-                    </span>
-                    <span className="flex min-w-0 grow flex-col">
-                      <span className="font-medium">
-                        {title}
-                        {entry.editedAt && (
-                          <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">
-                            edited
-                          </span>
-                        )}
-                      </span>
-                      {detail && <span className="text-sm text-gray-600">{detail}</span>}
-                      {!mine && <span className="text-sm text-gray-600">by {firstName(entry.author.name)}</span>}
-                    </span>
-                  </>
-                );
+                const row = <EntryRow entry={entry} showAuthor={!mine} />;
                 return (
                   <li
                     key={entry.id}
@@ -143,7 +126,7 @@ async function RbtClient({
                     {mine ? (
                       <Link
                         href={`${basePath}/entries/${entry.id}`}
-                        aria-label={`Edit ${title} at ${formatTime(entry.occurredAt)}`}
+                        aria-label={`Edit ${describeEntry(entry).title} at ${formatTime(entry.occurredAt)}`}
                         className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-gray-50"
                       >
                         {row}
@@ -158,8 +141,13 @@ async function RbtClient({
             </ul>
           )}
         </section>
+
+        <Link href={`${basePath}/yesterday`} className="self-start underline">
+          View yesterday →
+        </Link>
       </div>
 
+      <AutoRefresh />
       {savedEntry && (
         <SavedToast
           key={savedEntry.id}
@@ -179,10 +167,6 @@ async function RbtClient({
 function savedMessage(entry: LogEntry, firstName: string) {
   if (entry.type === "NAP") return `Nap ${entry.napEndedAt ? "ended" : "started"} for ${firstName}`;
   return `${describeEntry(entry).title} saved for ${firstName}`;
-}
-
-function firstName(name: string) {
-  return name.split(" ")[0];
 }
 
 function QuickLog({

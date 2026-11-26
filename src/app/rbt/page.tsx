@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDay, formatTime, timeAgo, todayRange } from "@/lib/time";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ClientAvatar } from "@/components/client-avatar";
 import { SupplyBadge } from "@/components/supply-badge";
 import { UserBar } from "@/components/user-bar";
@@ -44,6 +45,7 @@ async function RbtHome() {
   return (
     <>
       <UserBar name={user.name} />
+      <AutoRefresh />
       <h1 className="mt-6 text-3xl font-bold">Today</h1>
       <p className="text-gray-600">{formatDay(new Date())}</p>
 

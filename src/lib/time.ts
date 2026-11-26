@@ -10,6 +10,33 @@ export function todayRange(now = new Date()) {
   return { start, end: addDays(start, 1) };
 }
 
+// Days travel in links as "2026-11-22" on the center's clock
+export function toDayKey(date: Date) {
+  return format(new TZDate(date, CENTER_TIME_ZONE), "yyyy-MM-dd");
+}
+
+// Midnight to midnight for a day key; null for junk like "2026-02-30" or "yesterday"
+export function dayRange(key: string) {
+  const start = parseDayKey(key);
+  return start ? { start, end: addDays(start, 1) } : null;
+}
+
+// "2026-11-22" minus 1 → "2026-11-21"
+export function shiftDay(key: string, days: number) {
+  const start = parseDayKey(key);
+  return start ? toDayKey(addDays(start, days)) : null;
+}
+
+function parseDayKey(key: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
+  const start = new TZDate(year, month, day, CENTER_TIME_ZONE);
+  // JS rolls Feb 30 over to Mar 2; reject it instead
+  if (start.getFullYear() !== year || start.getMonth() !== month || start.getDate() !== day) return null;
+  return start;
+}
+
 export function formatDay(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: CENTER_TIME_ZONE,
