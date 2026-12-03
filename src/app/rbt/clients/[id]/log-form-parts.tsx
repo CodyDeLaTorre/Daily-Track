@@ -69,7 +69,7 @@ export function NoteField({
         required={required}
         maxLength={500}
         rows={3}
-        placeholder="Don't name other children."
+        placeholder="Parents will see this. Don't name other children."
         className="rounded-lg border border-[#6b7a7a] px-3 py-2 font-normal"
       />
     </label>

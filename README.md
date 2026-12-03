@@ -11,12 +11,12 @@ Many ABA centers keep parents informed with an Excel daily log, which is slow fo
 - "Today" dashboard of assigned clients
 - One-tap logging for toileting, meals, naps, and session notes
 - Supply tracking (wipes, diapers, snacks, backup clothes)
-- End-of-day review and send summary
+- Edit or delete their own entries the same day, and look back at yesterday
 
 ### Parents
 
-- Daily summary of their child's day
-- History calendar for past days
+- Their child's day, updated live as it's logged (summary and timeline)
+- The last 30 days of history
 - Low-supply alerts
 
 ### Admins
@@ -24,6 +24,7 @@ Many ABA centers keep parents informed with an Excel daily log, which is slow fo
 - Invite users by email and deactivate accounts
 - Add and archive clients
 - Assign RBTs and link parents to each client
+- Manage each client's supply list
 
 ### Accounts
 
@@ -101,9 +102,10 @@ src/
 - [x] Weeks 1–3: Project setup and database design
 - [x] Weeks 1–3: Authentication and role-based views
 - [x] Weeks 1–3: Admin tools (users, clients, assignments)
-- [ ] Weeks 4–6: MVP logging (toileting, meals, notes) and parent view
-- [ ] Weeks 7–9: Nap and supply tracking, testing
+- [x] Weeks 4–6: MVP logging (toileting, meals, notes) and parent view
+- [x] Weeks 7–9: Nap and supply tracking, testing
 - [ ] Weeks 10–12: Polish and bug fixes
+- [ ] Future: admin log viewer with corrections
 - [ ] Stretch: Photo uploads and parent–RBT messaging
 
 ## A Note on Data

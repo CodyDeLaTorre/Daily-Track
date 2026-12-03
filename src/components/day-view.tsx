@@ -15,6 +15,7 @@ export function DayView({
   entries,
   summary,
   supplies,
+  emptyMessage,
 }: {
   label: string;
   prevHref?: string;
@@ -23,27 +24,30 @@ export function DayView({
   summary: DaySummaryData;
   // Only pass for today: we keep current status, not what it was on past days
   supplies?: FlaggedSupply[];
+  emptyMessage?: string;
 }) {
   return (
     <div className="flex flex-col gap-5">
       <DayNav label={label} prevHref={prevHref} nextHref={nextHref} />
 
+      {/* Today's card still matters before anything is logged: it carries the supplies to bring */}
+      {(entries.length > 0 || supplies) && <DaySummary summary={summary} supplies={supplies} />}
+
       {entries.length === 0 ? (
-        <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">Nothing was logged on {label}.</p>
+        <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
+          {emptyMessage ?? `Nothing was logged on ${label}.`}
+        </p>
       ) : (
-        <>
-          <DaySummary summary={summary} supplies={supplies} />
-          <section className="rounded-2xl bg-white p-4 shadow-sm">
-            <h2 className="text-lg font-semibold">Timeline</h2>
-            <ul className="mt-2 divide-y">
-              {entries.map((entry) => (
-                <li key={entry.id} className="flex gap-3 py-2.5">
-                  <EntryRow entry={entry} showAuthor />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
+        <section className="rounded-2xl bg-white p-4 shadow-sm">
+          <h2 className="text-lg font-semibold">Timeline</h2>
+          <ul className="mt-2 divide-y">
+            {entries.map((entry) => (
+              <li key={entry.id} className="flex gap-3 py-2.5">
+                <EntryRow entry={entry} showAuthor />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );
