@@ -9,7 +9,7 @@ import { SupplyList } from "./supply-list";
 
 export default function RbtSuppliesPage({ params }: PageProps<"/rbt/clients/[id]/supplies">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <RbtSupplies params={params} />
       </Suspense>

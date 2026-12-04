@@ -16,7 +16,7 @@ const HISTORY_DAYS = 30;
 
 export default function ParentChildPage({ params, searchParams }: PageProps<"/parent/children/[id]">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <ParentChild params={params} searchParams={searchParams} />
       </Suspense>

@@ -22,7 +22,7 @@ const TITLES: Record<LogEntry["type"], string> = {
 
 export default function EditEntryPage({ params }: PageProps<"/rbt/clients/[id]/entries/[entryId]">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <EditEntry params={params} />
       </Suspense>

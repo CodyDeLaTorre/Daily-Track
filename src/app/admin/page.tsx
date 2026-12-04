@@ -5,7 +5,7 @@ import { UserBar } from "@/components/user-bar";
 
 export default function AdminHomePage() {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-3xl p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <AdminHome />
       </Suspense>

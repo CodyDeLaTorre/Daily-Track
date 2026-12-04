@@ -12,7 +12,7 @@ import { UserBar } from "@/components/user-bar";
 
 export default function RbtYesterdayPage({ params }: PageProps<"/rbt/clients/[id]/yesterday">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <RbtYesterday params={params} />
       </Suspense>

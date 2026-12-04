@@ -9,7 +9,7 @@ import { MealForm } from "./meal-form";
 
 export default function LogMealPage({ params }: PageProps<"/rbt/clients/[id]/meal">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <LogMeal params={params} />
       </Suspense>

@@ -9,7 +9,7 @@ import { ToiletForm } from "./toilet-form";
 
 export default function LogToiletPage({ params }: PageProps<"/rbt/clients/[id]/toilet">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <LogToilet params={params} />
       </Suspense>

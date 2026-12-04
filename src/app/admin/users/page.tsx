@@ -7,7 +7,7 @@ import { setUserActive } from "./actions";
 
 export default function AdminUsersPage() {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-3xl p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <AdminUsers />
       </Suspense>

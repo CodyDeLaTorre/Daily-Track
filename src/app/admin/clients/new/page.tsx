@@ -6,7 +6,7 @@ import { NewClientForm } from "./new-client-form";
 
 export default function NewClientPage() {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <NewClient />
       </Suspense>

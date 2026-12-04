@@ -9,7 +9,7 @@ import { NapForm } from "./nap-form";
 
 export default function LogNapPage({ params }: PageProps<"/rbt/clients/[id]/nap">) {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <LogNap params={params} />
       </Suspense>

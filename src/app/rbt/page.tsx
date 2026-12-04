@@ -10,7 +10,7 @@ import { UserBar } from "@/components/user-bar";
 
 export default function RbtHomePage() {
   return (
-    <main className="p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Suspense fallback={<p>Loading…</p>}>
         <RbtHome />
       </Suspense>
